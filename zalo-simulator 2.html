@@ -1,0 +1,1270 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no"/>
+<title>Zalo Simulator - Xóa bạn, sửa/xóa tin nhắn, lưu trữ</title>
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@300;400;500;600;700&display=swap" rel="stylesheet"/>
+<style>
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+  }
+
+  body {
+    font-family: 'Be Vietnam Pro', 'Segoe UI', sans-serif;
+    height: 100vh;
+    overflow: hidden;
+    background: #f0f2f5;
+  }
+
+  ::-webkit-scrollbar { width: 4px; }
+  ::-webkit-scrollbar-thumb { background: #c0c4cc; border-radius: 4px; }
+  ::-webkit-scrollbar-track { background: transparent; }
+
+  #app {
+    display: flex;
+    flex-direction: column;
+    height: 100vh;
+  }
+
+  /* HEADER */
+  #header {
+    background: linear-gradient(135deg, #0068ff, #0052cc);
+    height: 52px;
+    padding: 0 16px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-shrink: 0;
+    box-shadow: 0 2px 8px rgba(0, 104, 255, 0.3);
+  }
+
+  #header .logo {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  #header .logo span {
+    color: #fff;
+    font-weight: 700;
+    font-size: 20px;
+    letter-spacing: -0.3px;
+  }
+
+  #btn-add-user {
+    background: rgba(255, 255, 255, 0.2);
+    border: none;
+    border-radius: 8px;
+    color: #fff;
+    padding: 6px 14px;
+    cursor: pointer;
+    font-size: 13px;
+    font-weight: 600;
+    font-family: 'Be Vietnam Pro', sans-serif;
+    transition: background 0.15s;
+  }
+
+  #btn-add-user:hover {
+    background: rgba(255, 255, 255, 0.35);
+  }
+
+  /* BODY */
+  #body {
+    display: flex;
+    flex: 1;
+    overflow: hidden;
+  }
+
+  /* SIDEBAR */
+  #sidebar {
+    width: 320px;
+    background: #fff;
+    display: flex;
+    flex-direction: column;
+    border-right: 1px solid #e8ecf0;
+    flex-shrink: 0;
+  }
+
+  #search-wrap {
+    padding: 10px 12px;
+    border-bottom: 1px solid #f0f2f5;
+  }
+
+  #search-box {
+    background: #f0f2f5;
+    border-radius: 20px;
+    padding: 8px 14px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  #search-input {
+    background: none;
+    border: none;
+    flex: 1;
+    font-size: 14px;
+    color: #1a1a2e;
+    outline: none;
+    font-family: 'Be Vietnam Pro', sans-serif;
+  }
+
+  #user-list {
+    flex: 1;
+    overflow-y: auto;
+  }
+
+  .user-item {
+    display: flex;
+    align-items: center;
+    padding: 10px 14px;
+    cursor: pointer;
+    transition: background 0.15s;
+    border-bottom: 1px solid #f7f8fa;
+  }
+
+  .user-item:hover {
+    background: #e8f0fe;
+  }
+
+  .user-item.active {
+    background: #e3f0ff;
+  }
+
+  .avatar {
+    width: 46px;
+    height: 46px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #fff;
+    font-weight: 700;
+    font-size: 16px;
+    flex-shrink: 0;
+    position: relative;
+  }
+
+  .online-dot {
+    position: absolute;
+    bottom: 2px;
+    right: 2px;
+    width: 11px;
+    height: 11px;
+    border-radius: 50%;
+    background: #2ecc71;
+    border: 2px solid #fff;
+  }
+
+  .user-info {
+    flex: 1;
+    min-width: 0;
+    margin-left: 12px;
+  }
+
+  .user-name-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 4px;
+  }
+
+  .user-name {
+    font-weight: 600;
+    font-size: 14px;
+    color: #1a1a2e;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    flex: 1;
+  }
+
+  .user-time {
+    font-size: 11px;
+    color: #a0aec0;
+    flex-shrink: 0;
+  }
+
+  .user-preview-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 4px;
+  }
+
+  .user-preview {
+    font-size: 12.5px;
+    color: #8a9bb0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    flex: 1;
+  }
+
+  .action-group {
+    display: flex;
+    gap: 6px;
+    flex-shrink: 0;
+  }
+
+  .icon-btn {
+    background: none;
+    border: none;
+    cursor: pointer;
+    padding: 3px 5px;
+    border-radius: 4px;
+    font-size: 13px;
+    color: #a0aec0;
+    transition: all 0.15s;
+    line-height: 1;
+  }
+
+  .icon-btn:hover {
+    background: rgba(0, 104, 255, 0.1);
+    color: #0068ff;
+  }
+
+  .delete-user-btn:hover {
+    color: #e74c3c;
+    background: rgba(231, 76, 60, 0.1);
+  }
+
+  .edit-name-input {
+    border: 1.5px solid #0068ff;
+    border-radius: 6px;
+    padding: 2px 6px;
+    font-size: 14px;
+    font-weight: 600;
+    color: #1a1a2e;
+    flex: 1;
+    margin-right: 6px;
+    font-family: 'Be Vietnam Pro', sans-serif;
+    outline: none;
+  }
+
+  #empty-sidebar {
+    padding: 24px;
+    text-align: center;
+    color: #8a9bb0;
+    font-size: 14px;
+  }
+
+  /* WELCOME */
+  #welcome {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 14px;
+    background: #f0f2f5;
+  }
+
+  #welcome .big-icon {
+    font-size: 80px;
+  }
+
+  #welcome h2 {
+    font-weight: 700;
+    font-size: 22px;
+    color: #1a1a2e;
+  }
+
+  #welcome p {
+    color: #6b7c93;
+    font-size: 14px;
+    text-align: center;
+    max-width: 280px;
+    line-height: 1.6;
+  }
+
+  /* CHAT */
+  #chat {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+
+  /* Chat header */
+  #chat-header {
+    background: #fff;
+    padding: 10px 18px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    border-bottom: 1px solid #e8ecf0;
+    box-shadow: 0 1px 4px rgba(0, 0, 0, 0.06);
+    flex-shrink: 0;
+  }
+
+  #chat-header .info {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  #chat-avatar {
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #fff;
+    font-weight: 700;
+    font-size: 15px;
+    position: relative;
+    flex-shrink: 0;
+  }
+
+  #chat-name {
+    font-weight: 700;
+    font-size: 15px;
+    color: #1a1a2e;
+  }
+
+  #chat-status {
+    font-size: 12px;
+  }
+
+  .header-icons {
+    display: flex;
+    gap: 6px;
+  }
+
+  .hicon {
+    background: #f0f2f5;
+    border: none;
+    border-radius: 8px;
+    width: 36px;
+    height: 36px;
+    cursor: pointer;
+    font-size: 16px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.15s;
+  }
+
+  .hicon:hover {
+    background: rgba(0, 104, 255, 0.1);
+  }
+
+  /* Send-as toggle */
+  #send-as-bar {
+    background: #f7f8fa;
+    padding: 8px 18px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    border-bottom: 1px solid #e8ecf0;
+    font-size: 13px;
+    flex-shrink: 0;
+  }
+
+  #send-as-bar .label {
+    color: #6b7c93;
+    font-weight: 500;
+  }
+
+  .tab-group {
+    display: flex;
+    gap: 4px;
+    background: #e8ecf0;
+    border-radius: 8px;
+    padding: 3px;
+  }
+
+  .tab-btn {
+    border: none;
+    border-radius: 6px;
+    padding: 4px 12px;
+    cursor: pointer;
+    font-size: 13px;
+    font-weight: 600;
+    transition: all 0.15s;
+    font-family: 'Be Vietnam Pro', sans-serif;
+  }
+
+  .tab-btn.active {
+    background: #0068ff;
+    color: #fff;
+  }
+
+  .tab-btn:not(.active) {
+    background: transparent;
+    color: #6b7c93;
+  }
+
+  .tab-btn:not(.active):hover {
+    background: rgba(0, 104, 255, 0.08);
+  }
+
+  #send-as-hint {
+    color: #a0aec0;
+    font-size: 12px;
+  }
+
+  /* Messages */
+  #messages {
+    flex: 1;
+    overflow-y: auto;
+    padding: 16px 18px;
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+    background: #f0f2f5;
+  }
+
+  #msg-empty {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    color: #a0aec0;
+    font-size: 14px;
+    font-weight: 500;
+  }
+
+  .msg-row {
+    display: flex;
+    align-items: flex-end;
+    gap: 8px;
+    position: relative;
+    transition: all 0.1s;
+  }
+
+  .msg-row.me {
+    flex-direction: row-reverse;
+  }
+
+  .msg-av {
+    width: 30px;
+    flex-shrink: 0;
+  }
+
+  .msg-av-circle {
+    width: 30px;
+    height: 30px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #fff;
+    font-weight: 700;
+    font-size: 11px;
+  }
+
+  .msg-content {
+    display: flex;
+    flex-direction: column;
+    max-width: 65%;
+    position: relative;
+  }
+
+  .msg-content.me {
+    align-items: flex-end;
+  }
+
+  .msg-content.them {
+    align-items: flex-start;
+  }
+
+  .bubble {
+    padding: 9px 14px;
+    font-size: 14.5px;
+    line-height: 1.45;
+    word-break: break-word;
+    animation: popIn 0.18s ease;
+    position: relative;
+  }
+
+  .bubble.me {
+    background: #0068ff;
+    color: #fff;
+    border-radius: 18px 18px 4px 18px;
+    box-shadow: 0 2px 8px rgba(0, 104, 255, 0.3);
+  }
+
+  .bubble.them {
+    background: #fff;
+    color: #1a1a2e;
+    border-radius: 18px 18px 18px 4px;
+    box-shadow: 0 1px 4px rgba(0, 0, 0, 0.1);
+  }
+
+  .msg-time {
+    font-size: 11px;
+    color: #a0aec0;
+    margin-top: 3px;
+    padding: 0 2px;
+    display: inline-block;
+  }
+
+  /* Message actions (edit/delete) */
+  .msg-actions {
+    display: inline-flex;
+    gap: 6px;
+    margin-left: 8px;
+    opacity: 0;
+    transition: opacity 0.15s;
+    vertical-align: middle;
+  }
+
+  .msg-row:hover .msg-actions {
+    opacity: 1;
+  }
+
+  .action-icon {
+    background: rgba(0, 0, 0, 0.05);
+    border: none;
+    border-radius: 12px;
+    font-size: 12px;
+    cursor: pointer;
+    padding: 2px 6px;
+    transition: all 0.1s;
+    color: #5f6c80;
+    font-weight: 500;
+  }
+
+  .action-icon:hover {
+    background: rgba(0, 104, 255, 0.2);
+    color: #0068ff;
+    transform: scale(1.05);
+  }
+
+  @keyframes popIn {
+    from {
+      opacity: 0;
+      transform: scale(0.85) translateY(8px);
+    }
+    to {
+      opacity: 1;
+      transform: scale(1) translateY(0);
+    }
+  }
+
+  /* Emoji picker */
+  #emoji-picker {
+    background: #fff;
+    padding: 10px 14px;
+    border-top: 1px solid #e8ecf0;
+    display: none;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+
+  #emoji-picker.open {
+    display: flex;
+  }
+
+  .emoji-btn {
+    background: none;
+    border: none;
+    cursor: pointer;
+    font-size: 22px;
+    padding: 2px;
+    transition: transform 0.15s;
+  }
+
+  .emoji-btn:hover {
+    transform: scale(1.3);
+  }
+
+  /* Input bar */
+  #input-bar {
+    background: #fff;
+    padding: 10px 14px;
+    border-top: 1px solid #e8ecf0;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-shrink: 0;
+  }
+
+  .iicon {
+    background: none;
+    border: none;
+    font-size: 22px;
+    cursor: pointer;
+    padding: 6px;
+    border-radius: 8px;
+    color: #a0aec0;
+    transition: all 0.15s;
+    flex-shrink: 0;
+  }
+
+  .iicon:hover {
+    background: rgba(0, 104, 255, 0.1);
+    color: #0068ff;
+  }
+
+  .iicon.active {
+    background: rgba(0, 104, 255, 0.1);
+    color: #0068ff;
+  }
+
+  #input-wrap {
+    flex: 1;
+    background: #f0f2f5;
+    border-radius: 22px;
+    display: flex;
+    align-items: center;
+    padding: 8px 16px;
+  }
+
+  #msg-input {
+    background: none;
+    border: none;
+    flex: 1;
+    font-size: 14.5px;
+    color: #1a1a2e;
+    outline: none;
+    font-family: 'Be Vietnam Pro', sans-serif;
+  }
+
+  #send-btn {
+    background: #c0c8d4;
+    border: none;
+    border-radius: 50%;
+    width: 40px;
+    height: 40px;
+    cursor: default;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.15s;
+    flex-shrink: 0;
+  }
+
+  #send-btn.ready {
+    background: #0068ff;
+    cursor: pointer;
+    box-shadow: 0 2px 8px rgba(0, 104, 255, 0.4);
+  }
+
+  #send-btn.ready:hover {
+    background: #0056d6;
+    transform: scale(1.05);
+  }
+
+  /* Modal */
+  #modal-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.45);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    z-index: 1000;
+    backdrop-filter: blur(4px);
+  }
+
+  #modal-overlay.open {
+    display: flex;
+  }
+
+  #modal {
+    background: #fff;
+    border-radius: 16px;
+    padding: 28px;
+    width: 360px;
+    box-shadow: 0 20px 60px rgba(0, 0, 0, 0.2);
+    animation: slideUp 0.2s ease;
+  }
+
+  @keyframes slideUp {
+    from {
+      opacity: 0;
+      transform: translateY(20px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+
+  #modal h3 {
+    font-weight: 700;
+    font-size: 18px;
+    color: #1a1a2e;
+    margin-bottom: 6px;
+  }
+
+  #modal p {
+    color: #6b7c93;
+    font-size: 13px;
+    margin-bottom: 20px;
+  }
+
+  #new-name-input {
+    width: 100%;
+    padding: 12px 16px;
+    border-radius: 10px;
+    border: 1.5px solid #e8ecf0;
+    font-size: 15px;
+    color: #1a1a2e;
+    outline: none;
+    margin-bottom: 18px;
+    transition: border 0.15s;
+    font-family: 'Be Vietnam Pro', sans-serif;
+  }
+
+  #new-name-input:focus {
+    border-color: #0068ff;
+  }
+
+  .modal-btns {
+    display: flex;
+    gap: 10px;
+  }
+
+  #btn-cancel {
+    flex: 1;
+    padding: 11px 0;
+    border-radius: 10px;
+    border: 1.5px solid #e8ecf0;
+    background: #fff;
+    cursor: pointer;
+    font-weight: 600;
+    font-size: 14px;
+    color: #6b7c93;
+    font-family: 'Be Vietnam Pro', sans-serif;
+    transition: background 0.15s;
+  }
+
+  #btn-cancel:hover {
+    background: #f7f8fa;
+  }
+
+  #btn-confirm {
+    flex: 1;
+    padding: 11px 0;
+    border-radius: 10px;
+    border: none;
+    background: #c0c8d4;
+    cursor: default;
+    font-weight: 700;
+    font-size: 14px;
+    color: #fff;
+    font-family: 'Be Vietnam Pro', sans-serif;
+    transition: all 0.15s;
+  }
+
+  #btn-confirm.ready {
+    background: #0068ff;
+    cursor: pointer;
+    box-shadow: 0 4px 12px rgba(0, 104, 255, 0.35);
+  }
+
+  #btn-confirm.ready:hover {
+    background: #0056d6;
+  }
+</style>
+</head>
+<body>
+
+<div id="app">
+  <div id="header">
+    <div class="logo">
+      <svg width="28" height="28" viewBox="0 0 100 100" fill="none">
+        <rect width="100" height="100" rx="22" fill="white" fill-opacity="0.2"/>
+        <text x="50" y="68" text-anchor="middle" font-size="52" font-weight="700" fill="white">Z</text>
+      </svg>
+      <span>Zalo</span>
+    </div>
+    <button id="btn-add-user">+ Thêm bạn</button>
+  </div>
+
+  <div id="body">
+    <div id="sidebar">
+      <div id="search-wrap">
+        <div id="search-box">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#8a9bb0" stroke-width="2.5">
+            <circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/>
+          </svg>
+          <input id="search-input" type="text" placeholder="Tìm kiếm..."/>
+        </div>
+      </div>
+      <div id="user-list"></div>
+    </div>
+
+    <div id="welcome">
+      <div class="big-icon">💬</div>
+      <h2>Chào mừng đến Zalo</h2>
+      <p>Chọn một cuộc trò chuyện ở bên trái để bắt đầu nhắn tin</p>
+    </div>
+
+    <div id="chat" style="display:none;">
+      <div id="chat-header">
+        <div class="info">
+          <div id="chat-avatar"></div>
+          <div>
+            <div id="chat-name"></div>
+            <div id="chat-status"></div>
+          </div>
+        </div>
+        <div class="header-icons">
+          <button class="hicon" title="Gọi thoại">📞</button>
+          <button class="hicon" title="Video call">📹</button>
+          <button class="hicon" title="Tìm kiếm">🔍</button>
+        </div>
+      </div>
+
+      <div id="send-as-bar">
+        <span class="label">Gửi với tư cách:</span>
+        <div class="tab-group">
+          <button class="tab-btn active" id="tab-me" onclick="setSendAs('me')">Bạn</button>
+          <button class="tab-btn" id="tab-them" onclick="setSendAs('them')">Đối phương</button>
+        </div>
+        <span id="send-as-hint">← Tin nhắn của bạn (bên phải)</span>
+      </div>
+
+      <div id="messages"></div>
+      <div id="emoji-picker"></div>
+
+      <div id="input-bar">
+        <button class="iicon" id="emoji-toggle" onclick="toggleEmoji()">😊</button>
+        <button class="iicon">🖼️</button>
+        <div id="input-wrap">
+          <input id="msg-input" type="text" placeholder="Nhập tin nhắn..."/>
+        </div>
+        <button id="send-btn" onclick="sendMessage()">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none">
+            <path d="M22 2L11 13" stroke="white" stroke-width="2.5" stroke-linecap="round"/>
+            <path d="M22 2L15 22L11 13L2 9L22 2Z" stroke="white" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div id="modal-overlay">
+  <div id="modal">
+    <h3>Thêm liên lạc mới</h3>
+    <p>Nhập tên người bạn muốn thêm vào danh sách chat</p>
+    <input id="new-name-input" type="text" placeholder="Nhập tên liên lạc..."/>
+    <div class="modal-btns">
+      <button id="btn-cancel" onclick="closeModal()">Hủy</button>
+      <button id="btn-confirm" onclick="confirmAdd()">Thêm</button>
+    </div>
+  </div>
+</div>
+
+<script>
+  // ===================== CẤU HÌNH LƯU TRỮ =====================
+  const STORAGE_USERS = "zalo_users";
+  const STORAGE_MESSAGES = "zalo_messages";
+
+  const AVATAR_COLORS = [
+    "#0068ff","#f5a623","#e74c3c","#2ecc71","#9b59b6",
+    "#1abc9c","#e67e22","#3498db","#e91e63","#00bcd4"
+  ];
+  const EMOJIS = ["😀","😂","🥰","😍","🤩","😎","🥳","😭","😢","😤","👍","👎","❤️","🔥","✨","🎉","🙏","💯","😄","🤔"];
+
+  const defaultUsers = [
+    {id:1, name:"Nguyễn Văn An",   color:AVATAR_COLORS[0], online:true},
+    {id:2, name:"Trần Thị Bích",   color:AVATAR_COLORS[1], online:false},
+    {id:3, name:"Lê Minh Cường",   color:AVATAR_COLORS[2], online:true},
+  ];
+  const defaultMessages = {
+    1:[
+      {id:101, text:"Chào bạn! Khỏe không?",              sender:"them", time: new Date(Date.now()-3600000)},
+      {id:102, text:"Mình khỏe, cảm ơn bạn! Còn bạn?",   sender:"me",   time: new Date(Date.now()-3500000)},
+      {id:103, text:"Mình cũng ổn 😄 Hôm nay rảnh không?", sender:"them", time: new Date(Date.now()-600000)},
+    ],
+    2:[
+      {id:201, text:"Tài liệu hôm qua bạn gửi rồi nhé!",  sender:"them", time: new Date(Date.now()-7200000)},
+      {id:202, text:"Ừ mình nhận được rồi, cảm ơn!",       sender:"me",   time: new Date(Date.now()-7100000)},
+    ],
+    3:[],
+  };
+
+  let users = [];
+  let messages = {};
+  let selectedUserId = null;
+  let sendAs = "me";
+  let emojiOpen = false;
+  let editingUserId = null;
+
+  // ===================== LƯU & TẢI LOCALSTORAGE =====================
+  function saveToLocalStorage() {
+    localStorage.setItem(STORAGE_USERS, JSON.stringify(users));
+    const messagesToStore = {};
+    for (let uid in messages) {
+      messagesToStore[uid] = messages[uid].map(msg => ({
+        ...msg,
+        time: msg.time instanceof Date ? msg.time.toISOString() : msg.time
+      }));
+    }
+    localStorage.setItem(STORAGE_MESSAGES, JSON.stringify(messagesToStore));
+  }
+
+  function loadFromLocalStorage() {
+    const storedUsers = localStorage.getItem(STORAGE_USERS);
+    const storedMessages = localStorage.getItem(STORAGE_MESSAGES);
+    if (storedUsers && storedMessages) {
+      users = JSON.parse(storedUsers);
+      const rawMessages = JSON.parse(storedMessages);
+      messages = {};
+      for (let uid in rawMessages) {
+        messages[uid] = rawMessages[uid].map(msg => ({
+          ...msg,
+          time: new Date(msg.time)
+        }));
+      }
+      return true;
+    }
+    return false;
+  }
+
+  function initData() {
+    if (!loadFromLocalStorage()) {
+      users = JSON.parse(JSON.stringify(defaultUsers));
+      messages = {};
+      for (let uid in defaultMessages) {
+        messages[uid] = defaultMessages[uid].map(m => ({ ...m, time: new Date(m.time) }));
+      }
+      saveToLocalStorage();
+    }
+    users.forEach(u => {
+      if (!messages[u.id]) messages[u.id] = [];
+    });
+  }
+
+  // ===================== XÓA BẠN =====================
+  function deleteUser(uid, event) {
+    event.stopPropagation();
+    const user = users.find(u => u.id === uid);
+    if (!user) return;
+    const confirmDel = confirm(`Bạn có chắc muốn xóa liên lạc "${user.name}"? Toàn bộ tin nhắn sẽ bị mất.`);
+    if (!confirmDel) return;
+    // Xóa khỏi mảng users
+    const index = users.findIndex(u => u.id === uid);
+    if (index !== -1) users.splice(index, 1);
+    // Xóa messages của user đó
+    delete messages[uid];
+    // Nếu đang chat với người bị xóa, chuyển về màn hình welcome
+    if (selectedUserId === uid) {
+      selectedUserId = null;
+      document.getElementById("welcome").style.display = "flex";
+      document.getElementById("chat").style.display = "none";
+    }
+    saveToLocalStorage();
+    renderSidebar();
+  }
+
+  // ===================== UTILS =====================
+  function initials(name) {
+    const p = name.trim().split(" ");
+    if(p.length===1) return (p[0][0]||"?").toUpperCase();
+    return (p[0][0]+p[p.length-1][0]).toUpperCase();
+  }
+  function formatTime(d) {
+    const diff = Math.floor((Date.now() - new Date(d)) / 60000);
+    if(diff<1) return "Vừa xong";
+    if(diff<60) return diff+" phút";
+    const h=Math.floor(diff/60);
+    if(h<24) return h+" giờ";
+    return new Date(d).toLocaleDateString("vi-VN");
+  }
+  function formatFull(d) {
+    return new Date(d).toLocaleTimeString("vi-VN",{hour:"2-digit",minute:"2-digit"});
+  }
+  function lastMsg(uid) {
+    const msgs = messages[uid]||[];
+    if(!msgs.length) return {text:"Chưa có tin nhắn",time:null};
+    const m = msgs[msgs.length-1];
+    const prefix = m.sender==="me" ? "Bạn: " : "";
+    return {text: prefix + m.text, time: m.time};
+  }
+  function escHtml(t) {
+    return t.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
+  }
+
+  // ===================== XÓA / SỬA TIN NHẮN =====================
+  function deleteMessage(uid, msgId) {
+    if (!messages[uid]) return;
+    const confirmDel = confirm("Bạn có chắc muốn xóa tin nhắn này?");
+    if (!confirmDel) return;
+    messages[uid] = messages[uid].filter(m => m.id !== msgId);
+    saveToLocalStorage();
+    if (selectedUserId === uid) renderMessages();
+    renderSidebar();
+  }
+
+  function editMessage(uid, msgId) {
+    if (!messages[uid]) return;
+    const msg = messages[uid].find(m => m.id === msgId);
+    if (!msg) return;
+    const newText = prompt("Sửa tin nhắn:", msg.text);
+    if (newText !== null && newText.trim() !== "") {
+      msg.text = newText.trim();
+      saveToLocalStorage();
+      if (selectedUserId === uid) renderMessages();
+      renderSidebar();
+    }
+  }
+
+  // ===================== RENDER SIDEBAR (có nút xóa bạn) =====================
+  function renderSidebar() {
+    const q = document.getElementById("search-input").value.toLowerCase();
+    const list = document.getElementById("user-list");
+    const filtered = users.filter(u=>u.name.toLowerCase().includes(q));
+    if(!filtered.length){
+      list.innerHTML='<div id="empty-sidebar">Không tìm thấy</div>';
+      return;
+    }
+    list.innerHTML = filtered.map(u=>{
+      const {text,time} = lastMsg(u.id);
+      const active = u.id===selectedUserId ? " active":"";
+      const dot = u.online ? '<div class="online-dot"></div>' : "";
+      const nameField = editingUserId===u.id
+        ? `<input class="edit-name-input" id="edit-input-${u.id}" value="${escHtml(u.name)}"
+             onclick="event.stopPropagation()"
+             onkeydown="handleEditKey(event,${u.id})"
+             onblur="saveEdit(${u.id})">`
+        : `<span class="user-name">${escHtml(u.name)}</span>`;
+      return `
+        <div class="user-item${active}" onclick="selectUser(${u.id})">
+          <div class="avatar" style="background:${u.color};box-shadow:0 2px 6px ${u.color}55">
+            ${initials(u.name)}${dot}
+          </div>
+          <div class="user-info">
+            <div class="user-name-row">
+              ${nameField}
+              <span class="user-time">${time?formatTime(time):""}</span>
+            </div>
+            <div class="user-preview-row">
+              <span class="user-preview">${escHtml(text)}</span>
+              <div class="action-group">
+                <button class="icon-btn edit-name-btn" onclick="event.stopPropagation();startEdit(${u.id},'${u.name.replace(/'/g,"\\'")}')" title="Sửa tên">✏️</button>
+                <button class="icon-btn delete-user-btn" onclick="deleteUser(${u.id}, event)" title="Xóa bạn">🗑️</button>
+              </div>
+            </div>
+          </div>
+        </div>`;
+    }).join("");
+
+    if(editingUserId!==null){
+      const inp = document.getElementById("edit-input-"+editingUserId);
+      if(inp){inp.focus();inp.select();}
+    }
+  }
+
+  // ===================== RENDER MESSAGES =====================
+  function renderMessages() {
+    const container = document.getElementById("messages");
+    const msgs = messages[selectedUserId]||[];
+    if(!msgs.length){
+      container.innerHTML=`<div id="msg-empty"><span style="font-size:48px">💬</span><span>Hãy bắt đầu cuộc trò chuyện!</span></div>`;
+      return;
+    }
+    const u = users.find(x=>x.id===selectedUserId);
+    container.innerHTML = msgs.map((msg,i)=>{
+      const isMe = msg.sender==="me";
+      const prev = msgs[i-1];
+      const showAv = !isMe && (!prev || prev.sender!==msg.sender);
+      const avHtml = !isMe
+        ? `<div class="msg-av">${showAv?`<div class="msg-av-circle" style="background:${u.color}">${initials(u.name)}</div>`:""}</div>`
+        : "";
+      const timeHtml = `<span class="msg-time">${formatFull(msg.time)}</span>`;
+      const actionsHtml = `
+        <div class="msg-actions">
+          <button class="action-icon" onclick="event.stopPropagation(); editMessage(${selectedUserId}, ${msg.id})" title="Sửa">✏️</button>
+          <button class="action-icon" onclick="event.stopPropagation(); deleteMessage(${selectedUserId}, ${msg.id})" title="Xóa">🗑️</button>
+        </div>
+      `;
+      return `
+        <div class="msg-row${isMe?" me":""}" style="margin-bottom:${i===msgs.length-1?"8px":"2px"}">
+          ${avHtml}
+          <div class="msg-content ${isMe?"me":"them"}">
+            <div class="bubble ${isMe?"me":"them"}">${escHtml(msg.text)}</div>
+            <div style="display: flex; align-items: center; gap: 4px;">
+              ${timeHtml}
+              ${actionsHtml}
+            </div>
+          </div>
+        </div>`;
+    }).join("");
+    container.scrollTop = container.scrollHeight;
+  }
+
+  // ===================== CHAT HEADER =====================
+  function renderChatHeader() {
+    const u = users.find(x=>x.id===selectedUserId);
+    if(!u) return;
+    const av = document.getElementById("chat-avatar");
+    av.style.background = u.color;
+    av.style.boxShadow = `0 2px 6px ${u.color}55`;
+    av.innerHTML = initials(u.name)+(u.online?'<div class="online-dot"></div>':"");
+    document.getElementById("chat-name").textContent = u.name;
+    const st = document.getElementById("chat-status");
+    st.textContent = u.online ? "Đang hoạt động" : "Không hoạt động";
+    st.style.color = u.online ? "#2ecc71" : "#a0aec0";
+    const lastName = u.name.split(" ").pop();
+    document.getElementById("tab-them").textContent = lastName;
+    updateSendAsHint(lastName);
+  }
+
+  // ===================== SELECT USER =====================
+  function selectUser(uid) {
+    selectedUserId = uid;
+    document.getElementById("welcome").style.display = "none";
+    document.getElementById("chat").style.display = "flex";
+    document.getElementById("chat").style.flexDirection = "column";
+    document.getElementById("chat").style.flex = "1";
+    document.getElementById("chat").style.overflow = "hidden";
+    renderChatHeader();
+    renderMessages();
+    renderSidebar();
+    document.getElementById("msg-input").focus();
+  }
+
+  // ===================== SEND MESSAGE =====================
+  function sendMessage() {
+    const input = document.getElementById("msg-input");
+    const text = input.value.trim();
+    if(!text || !selectedUserId) return;
+    if(!messages[selectedUserId]) messages[selectedUserId]=[];
+    messages[selectedUserId].push({
+      id: Date.now(),
+      text,
+      sender: sendAs,
+      time: new Date()
+    });
+    input.value = "";
+    updateSendBtn();
+    saveToLocalStorage();
+    renderMessages();
+    renderSidebar();
+  }
+
+  // ===================== SEND AS =====================
+  function setSendAs(val) {
+    sendAs = val;
+    document.getElementById("tab-me").classList.toggle("active", val==="me");
+    document.getElementById("tab-them").classList.toggle("active", val==="them");
+    const u = users.find(x=>x.id===selectedUserId);
+    const lastName = u ? u.name.split(" ").pop() : "đối phương";
+    updateSendAsHint(lastName);
+    const placeholder = val==="me"
+      ? "Nhập tin nhắn của bạn..."
+      : `Nhập tin nhắn của ${lastName}...`;
+    document.getElementById("msg-input").placeholder = placeholder;
+  }
+  function updateSendAsHint(lastName) {
+    document.getElementById("send-as-hint").textContent = sendAs==="me"
+      ? "← Tin nhắn của bạn (bên phải)"
+      : `← Tin nhắn của ${lastName} (bên trái)`;
+  }
+
+  // ===================== EMOJI =====================
+  function buildEmoji() {
+    const picker = document.getElementById("emoji-picker");
+    picker.innerHTML = EMOJIS.map(e=>
+      `<button class="emoji-btn" onclick="insertEmoji('${e}')">${e}</button>`
+    ).join("");
+  }
+  function toggleEmoji() {
+    emojiOpen = !emojiOpen;
+    document.getElementById("emoji-picker").classList.toggle("open", emojiOpen);
+    document.getElementById("emoji-toggle").classList.toggle("active", emojiOpen);
+  }
+  function insertEmoji(e) {
+    const inp = document.getElementById("msg-input");
+    inp.value += e;
+    updateSendBtn();
+    if(emojiOpen) toggleEmoji();
+    inp.focus();
+  }
+
+  function updateSendBtn() {
+    const btn = document.getElementById("send-btn");
+    const hasText = document.getElementById("msg-input").value.trim().length > 0;
+    btn.classList.toggle("ready", hasText);
+  }
+
+  // ===================== EDIT NAME =====================
+  function startEdit(uid, name) {
+    editingUserId = uid;
+    renderSidebar();
+  }
+  function handleEditKey(e, uid) {
+    if(e.key==="Enter") saveEdit(uid);
+    if(e.key==="Escape"){ editingUserId=null; renderSidebar(); }
+  }
+  function saveEdit(uid) {
+    if(editingUserId!==uid) return;
+    const inp = document.getElementById("edit-input-"+uid);
+    if(!inp) return;
+    const newName = inp.value.trim();
+    if(newName){
+      const u = users.find(x=>x.id===uid);
+      if(u) u.name = newName;
+      if(selectedUserId===uid) renderChatHeader();
+      saveToLocalStorage();
+    }
+    editingUserId = null;
+    renderSidebar();
+  }
+
+  // ===================== ADD USER MODAL =====================
+  function closeModal() {
+    document.getElementById("modal-overlay").classList.remove("open");
+  }
+  function confirmAdd() {
+    const name = document.getElementById("new-name-input").value.trim();
+    if(!name) return;
+    const newUser = {
+      id: Date.now(),
+      name,
+      color: AVATAR_COLORS[users.length % AVATAR_COLORS.length],
+      online: false
+    };
+    users.push(newUser);
+    messages[newUser.id] = [];
+    saveToLocalStorage();
+    closeModal();
+    renderSidebar();
+    selectUser(newUser.id);
+  }
+
+  // ===================== SEARCH & INPUT =====================
+  document.getElementById("search-input").addEventListener("input", renderSidebar);
+  document.getElementById("msg-input").addEventListener("input", updateSendBtn);
+  document.getElementById("msg-input").addEventListener("keydown", e=>{
+    if(e.key==="Enter" && !e.shiftKey){ e.preventDefault(); sendMessage(); }
+  });
+
+  document.getElementById("btn-add-user").onclick = ()=>{
+    document.getElementById("modal-overlay").classList.add("open");
+    document.getElementById("new-name-input").value="";
+    document.getElementById("btn-confirm").classList.remove("ready");
+    setTimeout(()=>document.getElementById("new-name-input").focus(),50);
+  };
+  document.getElementById("new-name-input").addEventListener("input", function(){
+    document.getElementById("btn-confirm").classList.toggle("ready", this.value.trim().length>0);
+  });
+  document.getElementById("new-name-input").addEventListener("keydown", e=>{
+    if(e.key==="Enter") confirmAdd();
+    if(e.key==="Escape") closeModal();
+  });
+  document.getElementById("modal-overlay").addEventListener("click", e=>{
+    if(e.target===document.getElementById("modal-overlay")) closeModal();
+  });
+
+  // ===================== KHỞI TẠO =====================
+  initData();
+  buildEmoji();
+  renderSidebar();
+</script>
+</body>
+</html>
